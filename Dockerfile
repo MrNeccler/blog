@@ -5,4 +5,4 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt && useradd --create-home web && mkdir data staticfiles && chown web:web data staticfiles
 COPY . .
 USER web
-CMD ["gunicorn", "blog.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "1", "--threads", "4", "--timeout", "60"]
+CMD ["sh", "start-web.sh"]

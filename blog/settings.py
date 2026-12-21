@@ -7,7 +7,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 import os
 import secrets
 
-DEBUG = os.getenv("DJANGO_DEBUG", "True").lower() == "true"
+RENDER_HOST = os.getenv("RENDER_EXTERNAL_HOSTNAME")
+DEBUG = not RENDER_HOST and os.getenv("DJANGO_DEBUG", "True").lower() == "true"
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY") or (
     secrets.token_urlsafe(54) if DEBUG else None
 )
@@ -123,3 +124,24 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 if not DEBUG:
     MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
+
+# Render terminates TLS before forwarding requests to Gunicorn.
+if RENDER_HOST:
+    ALLOWED_HOSTS.append(RENDER_HOST)
+    CSRF_TRUSTED_ORIGINS.append(f"https://{RENDER_HOST}")
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = True
+    if not os.getenv("DATABASE_URL"):
+        raise RuntimeError("На Render нужна отдельная база PostgreSQL и DATABASE_URL")
+
+if os.getenv("DATABASE_URL"):
+    import dj_database_url
+
+    DATABASES["default"] = dj_database_url.config(conn_max_age=0)
+    if RENDER_HOST:
+        if DATABASES["default"]["ENGINE"] != "django.db.backends.postgresql":
+            raise RuntimeError("На Render используйте PostgreSQL")
+        options = DATABASES["default"].setdefault("OPTIONS", {})
+        options["sslmode"] = "verify-full"
+        options["sslrootcert"] = "system"
+        options["connect_timeout"] = 10
