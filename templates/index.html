@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% load bootstrap4 %}{% block content %}
+<div class="rowline"><h1 class="mr-auto">Свежие записи</h1>{% if user.is_authenticated %}<a class="btn btn-primary" href="/posts/new/">+ Новая публикация</a>{% endif %}</div>
+{% for post in posts %}{% include 'card.html' %}{% empty %}<article>Публикаций пока нет.</article>{% endfor %}
+{% endblock %}

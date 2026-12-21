@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% load bootstrap4 %}{% block content %}
+<h1>{{ title }}</h1><form class="panel" method="post">{% csrf_token %}
+{% bootstrap_form form %}
+<button class="btn btn-primary">{{ button|default:"Сохранить" }}</button>
+<a class="btn btn-link" href="{{ cancel|default:'/' }}">Отмена</a></form>
+{% endblock %}

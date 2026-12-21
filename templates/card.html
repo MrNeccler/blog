@@ -1,0 +1,4 @@
+<article><div class="meta mb-2">{{ post.owner.username }} · {{ post.date_added|date:"d.m.Y H:i" }}</div>
+<h2><a href="/posts/{{ post.pk }}/">{{ post.title }}</a></h2>
+<div class="reading">{{ post.text|linebreaks }}</div>
+{% if post.owner == user %}<a href="/posts/{{ post.pk }}/edit/">Редактировать</a>{% endif %}</article>
